@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyBuddy Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cloudflare.com">
+</head>
+<body class="study-bg">
+
+  <!-- Top Navigation -->
+  <div class="top-nav">
+    <div class="pec-logo-small">
+      <i class="fa-solid fa-graduation-cap"></i> PEC Chandigarh
+    </div>
+    <div style="display:flex; gap:12px; align-items:center;">
+      <span id="welcome-user" style="font-size:13px; color:#a8e6cf;"></span>
+      <a href="index.html" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
+    </div>
+  </div>
+
+  <!-- Center StudyBuddy Interface -->
+  <div class="center-hub">
+    <h1 class="study-title"><i class="fa-solid fa-book-open-reader"></i> StudyBuddy</h1>
+
+    <!-- White Pill Search Bar (Matches your screenshot) -->
+    <div class="search-pill-bar" onclick="openStudyPage('ask')">
+      <div class="left-side">
+        <i class="fa-solid fa-plus plus-icon"></i>
+        <span class="placeholder-text">Ask StudyBuddy or upload a question...</span>
+      </div>
+      <div class="right-side">
+        <i class="fa-solid fa-microphone action-icon" title="Voice Ask"></i>
+        <i class="fa-solid fa-camera action-icon" title="Scan Photo"></i>
+        <span class="ai-mode-badge">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> StudyBuddy
+        </span>
+      </div>
+    </div>
+
+    <!-- Bottom Action Pills -->
+    <div class="quick-pills">
+      <a href="info.html?mode=photo" class="pill-btn">
+        <i class="fa-regular fa-image"></i> Solve from Photo
+      </a>
+      <a href="info.html?mode=files" class="pill-btn">
+        <i class="fa-solid fa-paperclip"></i> Ask about files
+      </a>
+      <a href="info.html?mode=brainstorm" class="pill-btn">
+        <i class="fa-regular fa-lightbulb"></i> Brainstorm
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const userName = localStorage.getItem("userName");
+    if (userName) {
+      document.getElementById("welcome-user").innerText = "Hi, " + userName;
+    }
+    function openStudyPage(mode) {
+      window.location.href = "info.html?mode=" + mode;
+    }
+  </script>
+</body>
+</html>

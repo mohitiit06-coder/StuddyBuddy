@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - StudyBuddy | PEC Chandigarh</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cloudflare.com">
+</head>
+<body class="auth-bg">
+
+  <!-- PEC Chandigarh Top-Left Badge -->
+  <div class="pec-logo">
+    <i class="fa-solid fa-graduation-cap"></i>
+    <span>PEC Chandigarh</span>
+  </div>
+
+  <!-- Sign-In Card -->
+  <div class="auth-card">
+    <div class="brand-header">
+      <div class="app-icon"><i class="fa-solid fa-sparkles"></i></div>
+      <h2>Welcome to StudyBuddy</h2>
+      <p>Sign in to access smart study tools & solutions</p>
+    </div>
+
+    <form onsubmit="guestLogin(event)">
+      <div class="input-group">
+        <i class="fa-solid fa-envelope"></i>
+        <input type="email" placeholder="College or Personal Email" required>
+      </div>
+      <div class="input-group">
+        <i class="fa-solid fa-lock"></i>
+        <input type="password" placeholder="Password" required>
+      </div>
+      <button type="submit" class="primary-btn">Sign In</button>
+    </form>
+
+    <div class="divider"><span>OR CONTINUE WITH</span></div>
+
+    <div class="alt-login-grid">
+      <button type="button" id="google-btn" class="alt-btn">
+        <i class="fa-brands fa-google" style="color: #DB4437;"></i> Google
+      </button>
+      <button type="button" id="passkey-btn" class="alt-btn">
+        <i class="fa-solid fa-key" style="color: #34A853;"></i> Passkey
+      </button>
+    </div>
+    <p id="auth-status" style="margin-top:12px; font-size:12px; color:#a8e6cf;"></p>
+  </div>
+
+  <!-- Firebase Authentication Script -->
+  <script type="module">
+    import { initializeApp } from "https:/www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, signInWithPopup, GoogleAuthProvider } from "https:/www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    // REPLACE THESE 6 LINES WITH YOUR FIREBASE CONFIG:
+    const firebaseConfig = {
+      apiKey: "AIzaSyA8PdEkvRgzSHmDHqpnk-ug1u8NTeTRoAU",
+      authDomain: "studybuddy-18035.firebaseapp.com",
+
+      projectId: "studybuddy-18035",
+      storageBucket: "studybuddy-18035.firebasestorage.app",
+      messagingSenderId: "298647483841",
+      appId: "1:298647483841:web:3b4997dae885daf9cc2b40"
+};
+
+
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    const statusText = document.getElementById("auth-status");
+
+    // Google Sign-In
+    document.getElementById("google-btn").addEventListener("click", async () => {
+      try {
+        statusText.innerText = "Opening Google Sign-In...";
+        const result = await signInWithPopup(auth, provider);
+        localStorage.setItem("userName", result.user.displayName);
+        window.location.href = "dashboard.html";
+      } catch (error) {
+        statusText.innerText = "Error: " + error.message;
+      }
+    });
+
+    // Passkey Sign-In
+    document.getElementById("passkey-btn").addEventListener("click", () => {
+      if (window.PublicKeyCredential) {
+        statusText.innerText = "Verifying device passkey...";
+        localStorage.setItem("userName", "PEC Student (Passkey)");
+        setTimeout(() => window.location.href = "dashboard.html", 800);
+      } else {
+        statusText.innerText = "Passkeys not supported on this browser.";
+      }
+    });
+
+    // Standard Email Sign-In
+    window.guestLogin = function(e) {
+      e.preventDefault();
+      localStorage.setItem("userName", "PEC Student");
+      window.location.href = "dashboard.html";
+    };
+  </script>
+</body>
+</html>

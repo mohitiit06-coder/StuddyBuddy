@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyBuddy - Photo Solver</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cloudflare.com">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]}};</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+</head>
+<body class="study-bg">
+
+  <div class="top-nav">
+    <a href="dashboard.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to StudyBuddy</a>
+    <div class="pec-logo-small"><i class="fa-solid fa-graduation-cap"></i> PEC Chandigarh</div>
+  </div>
+
+  <div class="solver-container">
+    <h2><i class="fa-solid fa-wand-magic-sparkles"></i> StudyBuddy Photo Solver</h2>
+    <p class="sub-text">Upload an image of your problem, notes, or diagram to get a step-by-step AI solution.</p>
+
+    <!-- Upload Box -->
+    <label for="photo-upload" class="upload-box">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <span>Click here to upload a photo (JPG, PNG)</span>
+      <input type="file" id="photo-upload" accept="image/*" onchange="previewAndSolve(event)" hidden>
+    </label>
+
+    <!-- Result Grid -->
+    <div id="result-area" class="result-area" style="display: none;">
+      <div class="preview-card">
+        <h4>Uploaded Question:</h4>
+        <img id="image-preview" src="" alt="Uploaded Problem">
+      </div>
+
+      <div class="solution-card">
+        <h4><i class="fa-solid fa-circle-check"></i> StudyBuddy Solution:</h4>
+        <div id="solution-text" style="font-size: 14px; line-height: 1.6;">Analyzing...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // PASTE YOUR GEMINI API KEY BELOW:
+    const GEMINI_API_KEY = "AQ.Ab8RN6KyCJv5Y6a7ygpO_TTgux1VvdzSsqKeMKbOzvvcobdEVg";
+
+    async function previewAndSolve(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const dataUrl = e.target.result;
+        document.getElementById("image-preview").src = dataUrl;
+        document.getElementById("result-area").style.display = "grid";
+
+        const solText = document.getElementById("solution-text");
+        solText.innerText = "StudyBuddy is reading your image and solving it...";
+
+        const base64Data = dataUrl.split(",")[1];
+        const mimeType = file.type;
+
+        try {
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: "You are StudyBuddy, a helpful college tutor for PEC Chandigarh students. Solve or explain the problem shown in this image clearly step-by-step." },
+                    { inline_data: { mime_type: mimeType, data: base64Data } }
+                  ]
+                }]
+              })
+            }
+          );
+
+          const data = await response.json();
+          if (data.candidates && data.candidates[0]) {
+            solText.innerHTML=marked.parse(data.candidates[0].content.parts[0].text);
+            if (window.MathJax) MathJax.typesetPromise([solText]);
+          } else {
+            solText.innerText = "Error: " + (data.error ? data.error.message : "Could not generate answer.");
+          }
+        } catch (err) {
+          solText.innerText = "Connection Error: " + err.message;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>
